@@ -20,8 +20,9 @@ function normalizeSitemapPath(path: string) {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  const isIndexable = isIndexableHost(request.headers.get('host'));
-  const origin = canonicalSiteOrigin();
+  const { host, origin: requestOrigin } = new URL(request.url);
+  const isIndexable = isIndexableHost(host);
+  const origin = isIndexable ? canonicalSiteOrigin() : requestOrigin;
   const paths = [...new Set((await getPublicContentPaths()).map(normalizeSitemapPath))];
   const urls = paths
     .map((path) => {

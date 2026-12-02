@@ -3,6 +3,7 @@ import { contactPage } from './documents/contactPage';
 import { onlineEstimatePage } from './documents/onlineEstimatePage';
 import { siteNavigation } from './documents/siteNavigation';
 import { contentPage } from './documents/contentPage';
+import { sitePage } from './documents/sitePage';
 import { homePage } from './documents/homePage';
 import { locationPage } from './documents/locationPage';
 import { pagePhotos } from './documents/pagePhotos';
@@ -21,6 +22,7 @@ export const schemaTypes = [
   contactPage,
   onlineEstimatePage,
   contentPage,
+  sitePage,
   ratingsBar,
   siteNotice,
   pagePhotos,

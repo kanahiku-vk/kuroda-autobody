@@ -1,3 +1,4 @@
+import type { Section as MassicSection } from '@massic/sections/core';
 import type { CallToAction } from '~/types';
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
@@ -105,6 +106,11 @@ export interface JobOpening {
 
 /** A blog article as stored in Sanity (`blogPost`). Listing queries omit `contentBlocks`. */
 export interface BlogPost {
+  revision?: string;
+  heroStyle?: 'split' | 'centered';
+  heroSummary?: string;
+  massicHero?: MassicSection[];
+  showSiteCta?: boolean;
   title: string;
   slug: string;
   excerpt: string;
@@ -123,12 +129,20 @@ export interface BlogPost {
 }
 
 export type BlogContentBlock =
+  | { _type: 'massicSection'; _key: string; section: MassicSection }
   | BlogContentParagraph
   | BlogContentHeading
   | BlogContentImage
   | BlogContentList
   | BlogContentTable
-  | BlogContentCallout;
+  | BlogContentCallout
+  | BlogContentFaq;
+
+export interface BlogContentFaq {
+  _type: 'faq';
+  _key: string;
+  items: { question: string; answer: BlogContentBlock[] }[];
+}
 
 export interface BlogContentParagraph {
   _type: 'paragraph';

@@ -5,32 +5,47 @@
  */
 import Layout from '~/layouts/PageLayout.astro';
 import PageHero from '~/components/widgets/PageHero.astro';
+import CenteredHero from '~/components/widgets/CenteredHero.astro';
 import GradientBand from '~/components/ui/GradientBand.astro';
 import MaxWidthContainer from '~/components/ui/MaxWidthContainer.astro';
-import BlogArticleBody from '~/components/blog/BlogArticleBody.astro';
+import RichContent from '~/components/common/RichContent.astro';
 import BlogSidebar from '~/components/blog/BlogSidebar.astro';
+import BlogHeroDetails from '~/components/blog/BlogHeroDetails.astro';
 import BlogGrid from '~/components/widgets/BlogGrid.astro';
 import CTABanner from '~/components/widgets/CTABanner.astro';
-import { getFormattedDate } from '~/utils/utils';
 import { getBlogPost, getBlogPosts, getPagePhotos } from '~/lib/content';
-import { getArticleToc, getReadingMinutes } from '~/lib/content/blogArticle';
+import { getArticleHeadings, getReadingMinutes } from '~/lib/content/blogArticle';
 import { blogPostSchema } from '~/config/schema';
 import { site } from '~/config/site';
+import { MassicSection, getMassicPublication, massicRedirectResponse } from '@massic/sections/astro';
 
 export const prerender = false;
 
 const slug = Astro.params.slug;
-const post = typeof slug === 'string' ? await getBlogPost(slug) : undefined;
+const publication = await getMassicPublication(Astro.url.pathname);
+if (publication && 'redirect' in publication) return massicRedirectResponse(publication.redirect);
+const documentId = publication && 'blogDocumentId' in publication ? publication.blogDocumentId : undefined;
+const post = typeof slug === 'string' ? await getBlogPost(slug, documentId) : undefined;
 
 if (!post) {
   Astro.response.status = 404;
   return Astro.rewrite('/404');
 }
+if (documentId && post.revision) {
+  Astro.response.headers.set('X-Massic-Revision', post.revision);
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
 
-const toc = getArticleToc(post);
+const articleHeadings = getArticleHeadings(post);
+const toc = articleHeadings.map(({ id, text }) => ({ id, title: text }));
+const headingIds = new Map(articleHeadings.map(({ key, id }) => [key, id]));
+const hero = post.massicHero?.[0];
 const readingMinutes = getReadingMinutes(post);
-const [allPosts, photos] = await Promise.all([getBlogPosts(), getPagePhotos('/blog/*')]);
+const showSiteCta = post.showSiteCta !== false;
+const [allPosts, photos] = await Promise.all([getBlogPosts(), showSiteCta ? getPagePhotos('/blog/*') : null]);
 const moreArticles = allPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
+const image = post.image?.src ? { src: post.image.src, alt: post.image.alt } : undefined;
+const details = { publishDate: post.publishDate, author: post.author, readingMinutes };
 
 const metadata = {
   title: post.seoTitle ?? `${post.title} | ${site.name}`,
@@ -41,36 +56,34 @@ const metadata = {
 ---
 
 <Layout metadata={metadata}>
-  <PageHero
-    eyebrow={post.category ?? 'Blog'}
-    titleLead={post.title}
-    body={post.excerpt}
-    showCtas={false}
-    image={post.image?.src ? { src: post.image.src, alt: post.image.alt } : undefined}
-    photoLabel={post.title}
-  >
-    <p
-      class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-[13px] font-medium leading-5 text-on-dark-82 md:mt-8"
-    >
-      <time datetime={post.publishDate}>{getFormattedDate(new Date(post.publishDate))}</time>
-      {
-        post.author && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{post.author}</span>
-          </>
-        )
-      }
-      <span aria-hidden="true">·</span>
-      <span>{readingMinutes} min read</span>
-    </p>
-  </PageHero>
+  {
+    hero ? (
+      <MassicSection section={hero} headingLevel={1}>
+        <BlogHeroDetails {...details} centered />
+      </MassicSection>
+    ) : post.heroStyle === 'centered' ? (
+      <CenteredHero heading={post.title} description={post.heroSummary || post.excerpt} image={image}>
+        <BlogHeroDetails {...details} centered />
+      </CenteredHero>
+    ) : (
+      <PageHero
+        eyebrow={post.category ?? 'Blog'}
+        titleLead={post.title}
+        body={post.excerpt}
+        showCtas={false}
+        image={image}
+        photoLabel={post.title}
+      >
+        <BlogHeroDetails {...details} />
+      </PageHero>
+    )
+  }
 
   <GradientBand variant="blue" />
 
   {/* ── Article ── */}
   <section class="w-full bg-surface-page">
-    <MaxWidthContainer class="py-14 md:py-16 xl:py-[120px]">
+    <MaxWidthContainer class="section-padding">
       <a
         href="/blog/"
         class="mb-10 inline-flex items-center gap-2 font-body text-[12px] font-bold uppercase leading-4 tracking-[1.2px] text-heading-full transition-colors hover:text-accent md:mb-14"
@@ -89,11 +102,11 @@ const metadata = {
       </a>
 
       <div class="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-14 xl:gap-24">
-        <BlogSidebar toc={toc} tags={post.tags} />
+        <BlogSidebar toc={toc} tags={post.tags} showSiteCta={showSiteCta} />
 
-        <article class="min-w-0 max-w-[760px]">
+        <article class="min-w-0 max-w-(--aw-reading-width)">
           <BlogSidebar variant="inline" toc={toc} />
-          <BlogArticleBody post={post} />
+          <RichContent blocks={post.contentBlocks} {headingIds} />
         </article>
       </div>
     </MaxWidthContainer>
@@ -111,5 +124,14 @@ const metadata = {
     )
   }
 
-  <CTABanner variant="split" title="Schedule Your " titleStrong="Estimate Today" image={post.ctaImage ?? photos.cta} />
+  {
+    showSiteCta && (
+      <CTABanner
+        variant="split"
+        title="Schedule Your "
+        titleStrong="Estimate Today"
+        image={post.ctaImage ?? photos?.cta}
+      />
+    )
+  }
 </Layout>

@@ -16,11 +16,6 @@ export interface Props {
 const { lead, strong, accent = false, class: className } = Astro.props;
 ---
 
-<h2
-  class:list={[
-    'font-display text-[34px] font-light leading-[1.12] tracking-[-0.02em] text-heading-full md:text-[48px] md:leading-[58px]',
-    className,
-  ]}
->
+<h2 class:list={['font-display text-h2 font-light text-heading-full', className]}>
   {lead}{strong && <span class:list={['font-semibold', accent && 'text-gradient-brand']}>{strong}</span>}
 </h2>

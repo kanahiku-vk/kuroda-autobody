@@ -1,5 +1,7 @@
+import { getMassicMovedPaths, getMassicPagePaths } from '@massic/sections/astro';
 import type { BlogPost, JobOpening, Testimonial } from './types';
 import { isSanityConfigured } from '../sanity/client';
+import { isSitePagePathReserved } from './sitePageRoutes';
 import {
   getSanityBlogPost,
   getSanityBlogPosts,
@@ -9,11 +11,6 @@ import {
   getSanityTestimonials,
 } from './sanity';
 import { getSitemapRoutes, normalizePath } from '../sitemap';
-
-/**
- * Sanity holds the blog (`blogPost`) and the customer testimonials (`testimonial`).
- * Every other page is composed from local data in `src/data/` — no CMS images or page copy.
- */
 
 export async function getBlogPostSlugs(): Promise<string[]> {
   if (!isSanityConfigured) return [];
@@ -33,8 +30,18 @@ const STATIC_PATHS = getSitemapRoutes()
   .filter((path) => BUILT_PATHS.has(path));
 
 export async function getPublicContentPaths(): Promise<string[]> {
-  const postSlugs = await getBlogPostSlugs();
-  return [...STATIC_PATHS, ...postSlugs.map((slug) => getBlogPermalink(slug))];
+  const [postSlugs, sitePagePaths, movedPaths] = await Promise.all([
+    getBlogPostSlugs(),
+    getMassicPagePaths().catch((error) => {
+      console.warn('Could not load Sanity page routes:', error.message);
+      return [];
+    }),
+    getMassicMovedPaths().catch(() => []),
+  ]);
+  const moved = new Set(movedPaths.map(normalizePath));
+  const pages = sitePagePaths.map(({ path }) => `${path}/`).filter((path) => !isSitePagePathReserved(path));
+  return [...new Set([...STATIC_PATHS, ...postSlugs.map(getBlogPermalink), ...pages])]
+    .filter((path) => !moved.has(normalizePath(path)));
 }
 
 /** Article URL — trailing slash included (the site uses `trailingSlash: 'always'`). */
@@ -52,10 +59,10 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   return [];
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPost | undefined> {
+export async function getBlogPost(slug: string, documentId?: string): Promise<BlogPost | undefined> {
   if (!isSanityConfigured) return undefined;
   try {
-    return (await getSanityBlogPost(slug)) ?? undefined;
+    return (await getSanityBlogPost(slug, documentId)) ?? undefined;
   } catch (error) {
     console.warn(`Sanity blog post "${slug}" unavailable.`, error);
   }

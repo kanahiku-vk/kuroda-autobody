@@ -24,12 +24,14 @@
     "seo:check": "tsx scripts/seo-check.ts",
     "links:check": "tsx scripts/links-check.ts",
     "sanity:export": "tsx --env-file=.env scripts/sanity-export.ts",
+    "check:massic": "massic doctor",
     "prelaunch": "npm run build && npm run seo:check && npm run links:check"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.9",
+    "@massic/sections": "0.4.0",
     "@sanity/client": "^8.4.0",
     "@sanity/image-url": "^2.1.1",
     "astro": "^7.2.0",
@@ -58,6 +60,7 @@
     "eslint-plugin-astro": "^3.1.0",
     "globals": "^17.9.0",
     "js-yaml": "^4.1.1",
+    "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-to-string": "^4.0.0",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",

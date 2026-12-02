@@ -12,9 +12,10 @@ export interface Props {
   /** Keyword tags displayed as chips (sticky only). */
   tags?: string[];
   variant?: 'sticky' | 'inline';
+  showSiteCta?: boolean;
 }
 
-const { toc, tags, variant = 'sticky' } = Astro.props;
+const { toc, tags, variant = 'sticky', showSiteCta = true } = Astro.props;
 const isSticky = variant === 'sticky';
 
 const eyebrow = 'font-body text-[11px] font-bold leading-none tracking-[1.54px] text-accent uppercase';
@@ -93,7 +94,7 @@ const tocLink =
 
   {/* ── CTA card ── */}
   {
-    isSticky && (
+    isSticky && showSiteCta && (
       <div class="mt-8 flex flex-col gap-4 bg-surface-inverse p-6">
         <p class="font-body text-[10.5px] font-bold uppercase leading-[13px] tracking-[1.26px] text-on-dark-accent">
           Need a repair estimate?

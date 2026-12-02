@@ -1,11 +1,21 @@
 ---
-/**
- * Unknown URLs. This has to be a real route: on Vercel, an unmatched path is
- * rewritten to the server with status 404 and that response was the sitemap
- * document instead of this page.
- */
+import { resolveMassicPageRequest } from '@massic/sections/astro';
+import SitePageView from '~/components/templates/SitePageView.astro';
+import { getSitePage } from '~/lib/content/sitePage';
+
 export const prerender = false;
 
-Astro.response.status = 404;
-return Astro.rewrite('/404');
+const publication = await resolveMassicPageRequest(Astro.url.pathname);
+if (publication.redirect) return publication.redirect;
+const page = publication.page ?? (await getSitePage(Astro.url.pathname));
+if (!page) {
+  Astro.response.status = 404;
+  return Astro.rewrite('/404');
+}
+if (publication.page?._rev) {
+  Astro.response.headers.set('X-Massic-Revision', publication.page._rev);
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
 ---
+
+<SitePageView page={page} />

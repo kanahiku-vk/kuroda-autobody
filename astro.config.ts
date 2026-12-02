@@ -13,6 +13,7 @@ import partytown from '@astrojs/partytown';
 import icon from 'astro-icon';
 import compress from 'astro-compress';
 import type { AstroIntegration } from 'astro';
+import massic from '@massic/sections/integration';
 
 import astrowind from './vendor/integration';
 
@@ -26,12 +27,13 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
   hasExternalScripts ? (Array.isArray(items) ? items.map((item) => item()) : [items()]) : [];
 
 const isrBypassToken = process.env.ISR_BYPASS_TOKEN || 'dev-isr-bypass-token-32-chars-min';
+const massicPublishing = process.env.MASSIC_PUBLISHING_ENABLED === 'true';
 
 export default defineConfig({
   output: 'server',
   trailingSlash: 'always',
   adapter: vercel({
-    isr: {
+    isr: !massicPublishing && {
       expiration: 60 * 5,
       bypassToken: isrBypassToken,
       exclude: [/^\/api(\/|$)/, '/sitemap.xml', '/robots.txt'],
@@ -67,6 +69,18 @@ export default defineConfig({
   ),
 
   integrations: [
+    massic({
+      layout: './src/layouts/PageLayout.astro',
+      guide: false,
+      preset: 'none',
+      pages: false,
+      publishing: massicPublishing && {
+        workspace: 'kuroda-autobody',
+        profile: 'kuroda',
+        catchAll: true,
+        blogRoute: '/blog/[slug]',
+      },
+    }),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),

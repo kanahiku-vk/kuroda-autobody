@@ -1,0 +1,46 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import CenteredHero from '~/components/widgets/CenteredHero.astro';
+import GradientBand from '~/components/ui/GradientBand.astro';
+import SitePageSections from './SitePageSections.astro';
+import { MassicBody, MassicSection, isMassicSection, type MassicPageData } from '@massic/sections/astro';
+import { validPageLink, type SitePage } from '~/lib/content/sitePage';
+import { resolveContentImage } from '~/lib/sanity/image';
+import { site } from '~/config/site';
+
+interface Props {
+  page: SitePage | MassicPageData;
+}
+
+const { page } = Astro.props;
+const heroSections: readonly unknown[] = page.massicHero ?? [];
+const hero = heroSections.find(isMassicSection);
+const legacyHero = 'hero' in page ? page.hero : undefined;
+const metadata = {
+  title: page.seoTitle || `${page.title} | ${site.name}`,
+  description:
+    page.seoDescription ||
+    legacyHero?.description ||
+    (typeof hero?.description === 'string' ? hero.description : undefined),
+  ignoreTitleTemplate: true,
+};
+---
+
+<Layout metadata={metadata}>
+  {
+    hero ? (
+      <MassicSection section={hero} headingLevel={1} />
+    ) : (
+      <CenteredHero
+        heading={legacyHero?.heading || page.title}
+        compact={legacyHero?.variant === 'minimal'}
+        description={legacyHero?.description}
+        primaryLink={validPageLink(legacyHero?.primaryLink)}
+        secondaryLink={validPageLink(legacyHero?.secondaryLink)}
+        image={resolveContentImage(legacyHero?.image)}
+      />
+    )
+  }
+  <GradientBand variant="blue" />
+  <MassicBody blocks={page.sections ?? []} fallback={SitePageSections} />
+</Layout>

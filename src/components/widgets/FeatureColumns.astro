@@ -12,9 +12,11 @@ import { renderInline } from '~/lib/inline';
 export interface Item {
   title: string;
   description: string;
-  icon: BrandIconName;
+  icon?: BrandIconName;
   /** Makes the title a link (e.g. hub → child pages). */
   href?: string;
+  /** A distinct label puts the link below the description. */
+  linkLabel?: string;
 }
 
 export interface Props {
@@ -55,7 +57,7 @@ const lists = groups?.length ? groups : [{ title: '', lead: undefined, items }];
 ---
 
 <section {...id ? { id } : {}} class:list={['w-full', surface === 'subtle' ? 'bg-surface-subtle' : 'bg-surface-page']}>
-  <MaxWidthContainer class="flex flex-col gap-7 py-14 md:gap-[56px] md:py-16 xl:py-[120px]">
+  <MaxWidthContainer class="section-gap section-padding flex flex-col">
     {/* ── Head ── */}
     <div class="flex flex-col gap-7 md:gap-8 xl:flex-row xl:items-start xl:gap-24">
       <div class="flex flex-col gap-1 xl:w-[480px] xl:shrink-0">
@@ -97,10 +99,10 @@ const lists = groups?.length ? groups : [{ title: '', lead: undefined, items }];
             {list.items.map((item) => (
               <li class="border-t border-default-50">
                 <div class="flex items-start gap-4 py-[18px] md:pb-0 md:pt-[23px]">
-                  <BrandIcon name={item.icon} />
+                  {item.icon && <BrandIcon name={item.icon} />}
                   <div class="flex flex-col gap-1 md:gap-2 md:pt-[3px]">
                     <h3 class="font-body text-[15px] font-bold leading-[normal] text-heading-full md:text-[16px] md:leading-none">
-                      {item.href ? (
+                      {item.href && (!item.linkLabel || item.linkLabel === item.title) ? (
                         <a
                           href={item.href}
                           class="inline-flex items-center gap-2 transition-colors duration-150 hover:text-accent"
@@ -118,6 +120,14 @@ const lists = groups?.length ? groups : [{ title: '', lead: undefined, items }];
                       class="font-body text-[14px] leading-[1.5] text-body-78 md:text-[14.5px]"
                       set:html={renderInline(item.description)}
                     />
+                    {item.href && item.linkLabel && item.linkLabel !== item.title && (
+                      <a
+                        class="font-body text-body font-semibold text-heading-full underline decoration-accent underline-offset-4 hover:text-accent"
+                        href={item.href}
+                      >
+                        {item.linkLabel}
+                      </a>
+                    )}
                   </div>
                 </div>
               </li>

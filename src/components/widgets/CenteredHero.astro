@@ -1,0 +1,74 @@
+---
+import Button from '~/components/ui/Button.astro';
+import Image from '~/components/common/Image.astro';
+import MaxWidthContainer from '~/components/ui/MaxWidthContainer.astro';
+import type { PageLink } from '~/lib/content/sitePage';
+
+interface Props {
+  heading: string;
+  compact?: boolean;
+  description?: string;
+  primaryLink?: PageLink;
+  secondaryLink?: PageLink;
+  image?: { src: string; alt?: string };
+}
+
+const { heading, compact = false, description, primaryLink, secondaryLink, image } = Astro.props;
+---
+
+<section class="relative isolate overflow-hidden bg-surface-inverse text-on-dark">
+  {
+    image && (
+      <div class="absolute inset-0 -z-10 overflow-hidden">
+        <Image
+          src={image.src}
+          alt={image.alt ?? ''}
+          width={1440}
+          height={640}
+          widths={[640, 960, 1440, 1920]}
+          sizes="100vw"
+          layout="cover"
+          loading="eager"
+          fetchpriority="high"
+          class="size-full object-cover"
+        />
+        <div class="absolute inset-0 bg-surface-inverse opacity-85" aria-hidden="true" />
+      </div>
+    )
+  }
+  <MaxWidthContainer
+    class:list={[
+      'flex flex-col items-center gap-6 text-center md:gap-8',
+      compact ? 'py-(--aw-compact-hero-padding-mobile) md:py-(--aw-compact-hero-padding-desktop)' : 'section-padding',
+    ]}
+  >
+    <h1 class="max-w-(--aw-centered-title-width) break-words font-display text-h1 font-light text-balance">
+      {heading}
+    </h1>
+    {description && <p class="max-w-(--aw-reading-width) text-body-lg text-on-dark-85">{description}</p>}
+    {
+      (primaryLink || secondaryLink) && (
+        <div class="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+          {primaryLink && (
+            <Button
+              variant="primary"
+              hideNote
+              href={primaryLink.href}
+              text={primaryLink.label}
+              class="whitespace-normal"
+            />
+          )}
+          {secondaryLink && (
+            <Button
+              variant="secondary"
+              href={secondaryLink.href}
+              text={secondaryLink.label}
+              class="whitespace-normal"
+            />
+          )}
+        </div>
+      )
+    }
+    <slot />
+  </MaxWidthContainer>
+</section>

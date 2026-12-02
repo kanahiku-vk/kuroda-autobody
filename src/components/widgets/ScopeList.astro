@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: string[];
+  marker?: 'check' | 'dash';
+}
+
+const { items, marker = 'check' } = Astro.props;
+---
+
+<ul class="grid gap-3" role="list">
+  {
+    items.map((item) => (
+      <li class="flex min-w-0 items-start gap-3 text-body text-body-80">
+        <span class="shrink-0 font-bold text-accent" aria-hidden="true">
+          {marker === 'check' ? '✓' : '–'}
+        </span>
+        <span class="min-w-0 break-words">{item}</span>
+      </li>
+    ))
+  }
+</ul>

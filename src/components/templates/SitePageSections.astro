@@ -1,0 +1,200 @@
+---
+import ActionBand from '~/components/widgets/ActionBand.astro';
+import FeatureColumns from '~/components/widgets/FeatureColumns.astro';
+import ScopeList from '~/components/widgets/ScopeList.astro';
+import MaxWidthContainer from '~/components/ui/MaxWidthContainer.astro';
+import SectionTitle from '~/components/ui/SectionTitle.astro';
+import Button from '~/components/ui/Button.astro';
+import AccordionItem from '~/components/ui/AccordionItem.astro';
+import RichContent from '~/components/common/RichContent.astro';
+import { portableTextToContentBlocks } from '~/lib/content/sanity';
+import { validPageLink, type SitePageSection } from '~/lib/content/sitePage';
+
+interface Props {
+  /** A run of host sections between Massic sections, passed by `MassicBody`. */
+  blocks: SitePageSection[];
+}
+
+const { blocks: sections } = Astro.props;
+type RichSection = Extract<SitePageSection, { _type: 'pageRichText' }>;
+type Row =
+  { kind: 'reading'; sections: RichSection[] } | { kind: 'section'; section: Exclude<SitePageSection, RichSection> };
+
+const rows: Row[] = [];
+for (const section of sections) {
+  const last = rows.at(-1);
+  if (section._type !== 'pageRichText') rows.push({ kind: 'section', section });
+  else if (last?.kind === 'reading') last.sections.push(section);
+  else rows.push({ kind: 'reading', sections: [section] });
+}
+
+let surface: 'page' | 'subtle' = 'subtle';
+const placed = rows.map((row) => {
+  if (row.kind !== 'section' || row.section._type !== 'pageCta') surface = surface === 'page' ? 'subtle' : 'page';
+  return { row, surface };
+});
+---
+
+{
+  placed.map(({ row, surface }) => {
+    const background = surface === 'page' ? 'bg-surface-page' : 'bg-surface-subtle';
+    if (row.kind === 'reading') {
+      return (
+        <section class={background}>
+          <MaxWidthContainer class="section-padding">
+            <div class="section-gap mx-auto grid max-w-(--aw-reading-width)">
+              {row.sections.map((section) => (
+                <div class="grid gap-5 md:gap-7">
+                  {section.heading && <SectionTitle lead={section.heading} />}
+                  <RichContent blocks={portableTextToContentBlocks(section.body)} />
+                </div>
+              ))}
+            </div>
+          </MaxWidthContainer>
+        </section>
+      );
+    }
+
+    const { section } = row;
+    if (section._type === 'pageCardGrid') {
+      return (
+        <FeatureColumns
+          headingLead={section.heading}
+          lead={section.description}
+          columns={section.columns === 2 ? 2 : 3}
+          items={section.items.map(({ title, description, link }) => {
+            const destination = validPageLink(link);
+            return { title, description: description ?? '', href: destination?.href, linkLabel: destination?.label };
+          })}
+          surface={surface}
+        />
+      );
+    }
+
+    if (section._type === 'pageCta') {
+      const link = validPageLink(section.link);
+      return (
+        <ActionBand
+          headingLead={section.heading}
+          body={section.description}
+          ctaText={link?.label}
+          ctaHref={link?.href}
+        />
+      );
+    }
+
+    return (
+      <section class={background}>
+        <MaxWidthContainer class="section-padding">
+          {section._type === 'pageChecklist' && (
+            <div class="section-gap grid items-start lg:grid-cols-2">
+              <div class:list={['grid gap-5', section.listSide === 'left' && 'lg:order-last']}>
+                <SectionTitle lead={section.heading} />
+                {section.description && (
+                  <p class="max-w-(--aw-reading-width) text-body-lg text-body-80">{section.description}</p>
+                )}
+                {validPageLink(section.link) && (
+                  <Button
+                    variant="outline"
+                    href={section.link?.href}
+                    text={section.link?.label}
+                    class="justify-self-start whitespace-normal"
+                  />
+                )}
+              </div>
+              <ScopeList items={section.items} />
+            </div>
+          )}
+          {section._type === 'pageScope' && (
+            <div class="section-gap grid">
+              <SectionTitle lead={section.heading} />
+              <div class="grid gap-5 md:grid-cols-2">
+                {[
+                  { label: section.includedLabel || 'Included', items: section.included, marker: 'check' as const },
+                  { label: section.excludedLabel || 'Excluded', items: section.excluded, marker: 'dash' as const },
+                ].map(({ label, items, marker }) => (
+                  <div class="grid content-start gap-4 rounded-md border border-default-50 bg-surface-page p-5 md:p-7">
+                    <h3 class="font-display text-h4 font-semibold text-heading-full">{label}</h3>
+                    <ScopeList items={items} marker={marker} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {section._type === 'pageContact' && (
+            <div class="section-gap grid items-start lg:grid-cols-2">
+              <SectionTitle lead={section.heading} />
+              <div class="grid gap-6">
+                <dl class="grid gap-4">
+                  {[
+                    ['Address', section.address],
+                    ['Contact', section.phone],
+                    ['Hours', section.hours],
+                  ]
+                    .filter(([, value]) => value)
+                    .map(([label, value]) => (
+                      <div class="grid gap-1 border-t border-default-50 pt-4">
+                        <dt class="type-eyebrow text-accent">{label}</dt>
+                        <dd class="whitespace-pre-line text-body-lg text-heading-full">{value}</dd>
+                      </div>
+                    ))}
+                </dl>
+                <RichContent blocks={portableTextToContentBlocks(section.directions)} />
+                {validPageLink(section.map) && (
+                  <Button
+                    variant="outline"
+                    href={section.map?.href}
+                    text={section.map?.label}
+                    class="justify-self-start whitespace-normal"
+                  />
+                )}
+              </div>
+            </div>
+          )}
+          {section._type === 'pageDetails' && (
+            <div class="section-gap grid">
+              <SectionTitle lead={section.heading} />
+              <ul class="grid gap-6 md:grid-cols-2" role="list">
+                {section.items.map(({ title, body }) => (
+                  <li class="grid content-start gap-3 border-t border-default-50 pt-5">
+                    <h3 class="font-display text-h4 font-semibold text-heading-full">{title}</h3>
+                    <RichContent blocks={portableTextToContentBlocks(body)} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {section._type === 'pageColumns' && (
+            <div class="section-gap grid">
+              <SectionTitle lead={section.heading} />
+              <div class="section-gap grid md:grid-cols-2">
+                <RichContent blocks={portableTextToContentBlocks(section.left)} />
+                <RichContent blocks={portableTextToContentBlocks(section.right)} />
+              </div>
+            </div>
+          )}
+          {section._type === 'pageHighlight' && (
+            <div class="mx-auto grid max-w-(--aw-reading-width) gap-5">
+              <SectionTitle lead={section.heading} />
+              <div class="border-l-2 border-accent pl-5 md:pl-7">
+                <RichContent blocks={portableTextToContentBlocks(section.body)} />
+              </div>
+            </div>
+          )}
+          {section._type === 'pageFaq' && (
+            <div class="section-gap grid lg:grid-cols-2">
+              <SectionTitle lead={section.heading} />
+              <div class="border-b border-default-50">
+                {section.items.map(({ question, answer }) => (
+                  <AccordionItem question={question}>
+                    <RichContent blocks={portableTextToContentBlocks(answer)} />
+                  </AccordionItem>
+                ))}
+              </div>
+            </div>
+          )}
+        </MaxWidthContainer>
+      </section>
+    );
+  })
+}

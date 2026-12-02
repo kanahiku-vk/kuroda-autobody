@@ -1,5 +1,8 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { massicHeroField, massicSectionMembers, massicSourceField } from '@massic/sections/sanity';
 import { ComposeIcon } from '@sanity/icons';
+import { richTextBlock } from '../objects/richText';
+import { faqItems } from '../objects/sectionContent';
 
 export const blogPost = defineType({
   name: 'blogPost',
@@ -111,6 +114,36 @@ export const blogPost = defineType({
       group: 'content',
     }),
     defineField({
+      name: 'heroStyle',
+      title: 'Article header',
+      type: 'string',
+      group: 'content',
+      options: {
+        list: [
+          { title: 'Photo and text', value: 'split' },
+          { title: 'Centered text', value: 'centered' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'split',
+    }),
+    defineField({
+      name: 'heroSummary',
+      title: 'Article introduction',
+      type: 'text',
+      rows: 3,
+      group: 'content',
+      description: 'Shown in the centered header. The excerpt is used for listings and as the fallback.',
+      hidden: ({ document }) => document?.heroStyle !== 'centered',
+    }),
+    defineField({
+      name: 'showSiteCta',
+      title: 'Show the site’s article calls to action',
+      type: 'boolean',
+      group: 'content',
+      initialValue: true,
+    }),
+    defineField({
       name: 'ctaImage',
       title: 'Closing CTA photo (upload)',
       type: 'image',
@@ -120,6 +153,8 @@ export const blogPost = defineType({
       options: { hotspot: true },
       fields: [defineField({ name: 'alt', title: 'Alt text', type: 'string' })],
     }),
+    { ...massicHeroField, group: 'content' },
+    { ...massicSourceField, group: 'content' },
     defineField({
       name: 'body',
       title: 'Article body',
@@ -128,47 +163,16 @@ export const blogPost = defineType({
       description:
         'Write the article in order. Use the image button in the toolbar to insert photos anywhere — as many as the story needs. Each image can have alt text and an optional caption.',
       of: [
+        richTextBlock,
+        ...massicSectionMembers,
         defineArrayMember({
-          type: 'block',
-          styles: [
-            { title: 'Paragraph', value: 'normal' },
-            { title: 'Heading 2', value: 'h2' },
-            { title: 'Heading 3', value: 'h3' },
-            { title: 'Heading 4', value: 'h4' },
-            { title: 'Quote', value: 'blockquote' },
-          ],
-          lists: [
-            { title: 'Bullet list', value: 'bullet' },
-            { title: 'Numbered list', value: 'number' },
-          ],
-          marks: {
-            decorators: [
-              { title: 'Bold', value: 'strong' },
-              { title: 'Italic', value: 'em' },
-              { title: 'Underline', value: 'underline' },
-              { title: 'Code', value: 'code' },
-            ],
-            annotations: [
-              {
-                name: 'link',
-                type: 'object',
-                title: 'Link',
-                fields: [
-                  defineField({
-                    name: 'href',
-                    title: 'URL',
-                    type: 'string',
-                    validation: (r) => r.uri({ scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true }),
-                  }),
-                  defineField({
-                    name: 'blank',
-                    title: 'Open in new tab',
-                    type: 'boolean',
-                    initialValue: true,
-                  }),
-                ],
-              },
-            ],
+          name: 'faq',
+          title: 'FAQ accordion',
+          type: 'object',
+          fields: [faqItems],
+          preview: {
+            select: { items: 'items' },
+            prepare: ({ items }) => ({ title: 'FAQ accordion', subtitle: `${items?.length ?? 0} questions` }),
           },
         }),
         defineArrayMember({

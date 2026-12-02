@@ -1,21 +1,22 @@
 ---
 /**
- * BlogArticleBody — renders a Sanity article body (portable text → `contentBlocks`) in document order.
+ * Renders structured rich content in document order.
  * Handles: paragraphs, blockquotes, H2/H3, bullet + numbered lists, images, tables, callouts.
  * Inline marks (bold, italic, links) arrive as HTML and are styled by the wrapper's `[&_x]` variants.
  */
 import ComparisonTable from '~/components/ui/ComparisonTable.astro';
+import AccordionItem from '~/components/ui/AccordionItem.astro';
 import PullQuote from '~/components/ui/PullQuote.astro';
 import BlogArticleImage from '~/components/blog/BlogArticleImage.astro';
-import { getArticleHeadings } from '~/lib/content/blogArticle';
-import type { BlogPost } from '~/lib/content/types';
+import { MassicSection } from '@massic/sections/astro';
+import type { BlogContentBlock } from '~/lib/content/types';
 
 export interface Props {
-  post: BlogPost;
+  blocks: BlogContentBlock[];
+  headingIds?: ReadonlyMap<string, string>;
 }
 
-const { post } = Astro.props;
-const headingIds = new Map(getArticleHeadings(post).map((heading) => [heading._key, heading.id]));
+const { blocks, headingIds } = Astro.props;
 
 const calloutLabel = {
   tip: 'Tip',
@@ -24,19 +25,31 @@ const calloutLabel = {
   note: 'Note',
 } as const;
 
-const paragraph = 'mt-5 font-body text-[16px] leading-[1.75] text-body-80 first:mt-0 md:text-[17px]';
+const articleType = 'text-(length:--aw-text-article-body-mobile) md:text-(length:--aw-text-article-body)';
+const paragraph = `mt-5 font-body ${articleType} leading-[1.75] text-body-80 first:mt-0`;
 ---
 
 <div
-  class="min-w-0 [&_a]:font-semibold [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-heading-full [&_strong]:font-semibold [&_strong]:text-heading-full [&_code]:rounded-sm [&_code]:bg-surface-subtle [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-heading-full"
+  class="min-w-0 [&_a:not(.ms-action)]:font-semibold [&_a:not(.ms-action)]:text-accent [&_a:not(.ms-action)]:underline [&_a:not(.ms-action)]:underline-offset-4 [&_a:not(.ms-action):hover]:text-heading-full [&_strong]:font-semibold [&_strong]:text-heading-full [&_code]:rounded-sm [&_code]:bg-surface-subtle [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.9em] [&_code]:text-heading-full"
 >
   {
-    post.contentBlocks.map((block) => {
+    blocks.map((block) => {
+      if (block._type === 'massicSection') {
+        return (
+          <MassicSection
+            section={block.section}
+            headingId={headingIds?.get(block._key)}
+            {headingIds}
+            article
+          />
+        );
+      }
+
       if (block._type === 'heading' && block.level === 2) {
         return (
           <h2
-            id={headingIds.get(block._key)}
-            class="mt-12 scroll-mt-28 font-display text-[26px] font-light leading-[1.15] tracking-[-0.02em] text-heading-full first:mt-0 md:mt-16 md:text-[34px]"
+            id={headingIds?.get(block._key)}
+            class="mt-12 scroll-mt-28 font-display text-(length:--aw-text-article-heading-mobile) font-light leading-[1.15] tracking-[-0.02em] text-heading-full first:mt-0 md:mt-16 md:text-(length:--aw-text-article-heading)"
           >
             {block.text}
           </h2>
@@ -45,7 +58,7 @@ const paragraph = 'mt-5 font-body text-[16px] leading-[1.75] text-body-80 first:
 
       if (block._type === 'heading') {
         return (
-          <h3 class="mt-8 font-display text-[19px] font-semibold leading-[1.25] tracking-[-0.01em] text-heading-full md:text-[22px]">
+          <h3 class="mt-8 font-display text-(length:--aw-text-article-subheading-mobile) font-semibold leading-[1.25] tracking-[-0.01em] text-heading-full md:text-(length:--aw-text-article-subheading)">
             {block.text}
           </h3>
         );
@@ -70,7 +83,7 @@ const paragraph = 'mt-5 font-body text-[16px] leading-[1.75] text-body-80 first:
           <Tag class="mt-5 flex flex-col gap-3">
             {rows.map(({ item, level, number }) => (
               <li
-                class="flex items-start gap-4 font-body text-[16px] leading-[1.7] text-body-80 md:text-[17px]"
+                class:list={['flex items-start gap-4 font-body leading-[1.7] text-body-80', articleType]}
                 style={level > 1 ? `margin-left: ${(level - 1) * 28}px` : undefined}
               >
                 {isOrdered ? (
@@ -100,6 +113,18 @@ const paragraph = 'mt-5 font-body text-[16px] leading-[1.75] text-body-80 first:
               caption={block.caption}
             />
           </figure>
+        );
+      }
+
+      if (block._type === 'faq') {
+        return (
+          <div class="mt-6 border-b border-default-50">
+            {block.items.map(({ question, answer }) => (
+              <AccordionItem question={question}>
+                <Astro.self blocks={answer} />
+              </AccordionItem>
+            ))}
+          </div>
         );
       }
 

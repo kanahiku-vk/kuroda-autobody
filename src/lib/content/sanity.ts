@@ -1,5 +1,8 @@
+import { isMassicSection } from '@massic/sections/core';
+import { massicLegacyDocumentFilter } from '@massic/sections/astro';
 import { sanityClient } from '../sanity/client';
 import { resolveContentImage, type SanityImageFields } from '../sanity/image';
+import { safeContentLink } from './sitePageContract';
 import type { BlogContentBlock, BlogPost, ContentImage, JobOpening, Testimonial } from './types';
 
 type FetchedImage = ContentImage & SanityImageFields;
@@ -20,7 +23,7 @@ type SanitySpan = {
   marks?: string[];
 };
 
-type SanityPortableBlock = {
+export type SanityPortableBlock = {
   _type?: string;
   _key?: string;
   style?: string;
@@ -38,6 +41,7 @@ type SanityPortableBlock = {
   // callout fields (projected as calloutType from the "type" Sanity field)
   calloutType?: string;
   text?: string;
+  items?: { question?: string; answer?: SanityPortableBlock[] }[];
 } & SanityImageFields;
 
 type SanityBlogPost = Omit<BlogPost, 'image' | 'ctaImage' | 'contentBlocks' | 'tags'> & {
@@ -66,8 +70,10 @@ function spansToHtml(children: SanitySpan[] | undefined, markDefs: SanityMarkDef
       for (const mark of span.marks ?? []) {
         const def = defsMap.get(mark);
         if (def?._type === 'link') {
+          const href = safeContentLink(def.href);
+          if (!href) continue;
           const targetAttr = def.blank !== false ? ' target="_blank" rel="noopener noreferrer"' : '';
-          html = `<a href="${escapeHtml(def.href ?? '')}"${targetAttr}>${html}</a>`;
+          html = `<a href="${escapeHtml(href)}"${targetAttr}>${html}</a>`;
         } else if (mark === 'strong') {
           html = `<strong>${html}</strong>`;
         } else if (mark === 'em') {
@@ -143,6 +149,12 @@ function atomicBlockToContent(block: SanityPortableBlock, key: string): BlogCont
       return tableBlockToContent(block, key);
     case 'callout':
       return calloutBlockToContent(block, key);
+    case 'faq': {
+      const items = (block.items ?? [])
+        .filter((item): item is typeof item & { question: string } => Boolean(item.question?.trim()))
+        .map(({ question, answer }) => ({ question, answer: portableTextToContentBlocks(answer) }));
+      return items.length ? { _type: 'faq', _key: key, items } : null;
+    }
     default:
       return undefined;
   }
@@ -191,13 +203,15 @@ class BlockCollector {
   }
 }
 
-function portableTextToContentBlocks(body: SanityPortableBlock[] | null | undefined): BlogContentBlock[] {
+export function portableTextToContentBlocks(body: SanityPortableBlock[] | null | undefined): BlogContentBlock[] {
   if (!Array.isArray(body)) return [];
 
   const collector = new BlockCollector();
 
   body.forEach((block, index) => {
     const key = block._key || `block-${index}`;
+
+    if (isMassicSection(block)) return collector.push({ _type: 'massicSection', _key: key, section: block });
 
     const atomic = atomicBlockToContent(block, key);
     if (atomic !== undefined) return collector.push(atomic);
@@ -229,11 +243,16 @@ function normalizeBlogPost(post: SanityBlogPost): BlogPost {
   const excerpt = post.excerpt || (firstParagraph && 'text' in firstParagraph ? firstParagraph.text : '') || '';
   return {
     title: post.title,
+    revision: post.revision,
     slug: post.slug,
     excerpt,
     seoTitle: post.seoTitle?.trim() || undefined,
     seoDescription: post.seoDescription?.trim() || undefined,
     publishDate: post.publishDate,
+    heroStyle: post.heroStyle,
+    heroSummary: post.heroSummary,
+    massicHero: post.massicHero?.filter(isMassicSection),
+    showSiteCta: post.showSiteCta,
     author: post.author,
     category: post.category,
     tags: (post.tags ?? []).filter((t): t is string => Boolean(t?.trim())),
@@ -248,6 +267,8 @@ const BLOG_POST_CARD_PROJECTION = /* groq */ `
   "slug": slug.current,
   excerpt,
   publishDate,
+  heroStyle,
+  showSiteCta,
   author,
   category,
   tags,
@@ -264,6 +285,8 @@ const BLOG_POST_PROJECTION = /* groq */ `
   ${BLOG_POST_CARD_PROJECTION},
   seoTitle,
   seoDescription,
+  heroSummary,
+  massicHero,
   "ctaImage": { "src": ctaImage.asset->url, "alt": ctaImage.alt },
   body[] {
     ...,
@@ -299,8 +322,14 @@ const BLOG_POSTS_QUERY = /* groq */ `
 `;
 
 const BLOG_POST_BY_SLUG_QUERY = /* groq */ `
-  *[_type == "blogPost" && slug.current == $slug][0] {
-    ${BLOG_POST_PROJECTION}
+  *[_type == "blogPost" && slug.current == $slug && (${massicLegacyDocumentFilter})][0] {
+    "revision": _rev, ${BLOG_POST_PROJECTION}
+  }
+`;
+
+const BLOG_POST_BY_ID_QUERY = /* groq */ `
+  *[_type == "blogPost" && _id == $documentId && slug.current == $slug][0] {
+    "revision": _rev, ${BLOG_POST_PROJECTION}
   }
 `;
 
@@ -309,8 +338,10 @@ export async function getSanityBlogPosts(): Promise<BlogPost[]> {
   return (posts ?? []).filter((post) => post?.slug && post?.title).map(normalizeBlogPost);
 }
 
-export async function getSanityBlogPost(slug: string): Promise<BlogPost | null> {
-  const post = await sanityClient.fetch<SanityBlogPost | null>(BLOG_POST_BY_SLUG_QUERY, { slug });
+export async function getSanityBlogPost(slug: string, documentId?: string): Promise<BlogPost | null> {
+  const post = documentId
+    ? await sanityClient.fetch<SanityBlogPost | null>(BLOG_POST_BY_ID_QUERY, { slug, documentId })
+    : await sanityClient.fetch<SanityBlogPost | null>(BLOG_POST_BY_SLUG_QUERY, { slug });
   if (!post?.slug || !post.title) return null;
   return normalizeBlogPost(post);
 }

@@ -1,0 +1,31 @@
+---
+import { getFormattedDate } from '~/utils/utils';
+
+interface Props {
+  publishDate: string;
+  author?: string;
+  readingMinutes: number;
+  centered?: boolean;
+}
+
+const { publishDate, author, readingMinutes, centered = false } = Astro.props;
+---
+
+<p
+  class:list={[
+    'flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-[13px] font-medium leading-5 text-on-dark-82',
+    centered ? 'justify-center' : 'mt-6 md:mt-8',
+  ]}
+>
+  <time datetime={publishDate}>{getFormattedDate(new Date(publishDate))}</time>
+  {
+    author && (
+      <>
+        <span aria-hidden="true">·</span>
+        <span>{author}</span>
+      </>
+    )
+  }
+  <span aria-hidden="true">·</span>
+  <span>{readingMinutes} min read</span>
+</p>

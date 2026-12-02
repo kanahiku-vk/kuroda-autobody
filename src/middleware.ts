@@ -1,18 +1,10 @@
 import { defineMiddleware } from 'astro:middleware';
+import { legacyRedirects } from '~/config/redirects';
 import { isIndexableHost } from '~/lib/indexing';
-
-/** Old URLs. The shop page is /location/, not /locations. */
-const LEGACY_REDIRECTS: Record<string, string> = {
-  '/our-locations': '/location/',
-  '/our-locations/': '/location/',
-  '/work-with-us': '/careers/',
-  '/work-with-us/': '/careers/',
-  '/terms-of-service': '/terms/',
-  '/terms-of-service/': '/terms/',
-};
+import { normalizePath } from '~/lib/sitemap';
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const legacy = LEGACY_REDIRECTS[context.url.pathname];
+  const legacy = legacyRedirects[normalizePath(context.url.pathname)];
   if (legacy) return context.redirect(legacy, 301);
 
   const response = await next();

@@ -2,6 +2,26 @@
 
 @plugin "@tailwindcss/typography";
 
+@utility section-padding {
+  padding-block: var(--aw-section-padding-mobile);
+
+  @variant md {
+    padding-block: var(--aw-section-padding-tablet);
+  }
+
+  @variant xl {
+    padding-block: var(--aw-section-padding-desktop);
+  }
+}
+
+@utility section-gap {
+  gap: var(--aw-section-gap-mobile);
+
+  @variant md {
+    gap: var(--aw-section-gap-desktop);
+  }
+}
+
 @variant dark (&:where(.dark, .dark *));
 
 @custom-variant intersect (&:not([no-intersect]));
@@ -1388,4 +1408,66 @@ nav > ul > li > div > button.aw-link-active {
   flex-shrink: 0;
   background: var(--gradient-brand);
   border-radius: 1px;
+}
+
+/* Map the Massic section library to the tokens emitted by Kuroda's brand.ts. */
+:root {
+  --ms-surface: var(--aw-color-bg-page);
+  --ms-subtle: var(--aw-color-bg-section-grey);
+  --ms-card: var(--aw-color-bg-card);
+  --ms-text: var(--aw-color-text-default);
+  --ms-heading: var(--aw-color-text-heading);
+  --ms-muted: var(--aw-color-text-muted);
+  --ms-accent: var(--aw-color-accent);
+  --ms-action: var(--aw-color-accent);
+  --ms-action-hover: var(--aw-color-accent-hover);
+  /* Button labels match the site classes in massic.config.ts (btn-primary / btn-outline). */
+  --ms-action-text: var(--color-text-on-dark);
+  --ms-action-text-hover: var(--color-text-on-dark);
+  --ms-action-secondary-text: var(--color-text-heading);
+  --ms-action-secondary-text-hover: var(--color-text-on-dark);
+  --ms-heading-font: var(--font-family-display);
+  --ms-heading-weight: 300;
+  --ms-item-title-font: var(--font-family-body);
+  --ms-item-title-size: 1rem;
+  --ms-item-title-weight: 700;
+  --ms-item-title-tracking: normal;
+  --ms-body-font: var(--font-family-body);
+  --ms-body-size: var(--type-font-size-body-mobile);
+  --ms-lead-size: var(--type-font-size-body-lead-mobile);
+  --ms-h1-mobile: var(--aw-text-h1-mobile);
+  --ms-h1-desktop: var(--aw-text-h1);
+  --ms-h2-mobile: var(--aw-text-h2-mobile);
+  --ms-h2-desktop: var(--aw-text-h2);
+  --ms-h3-mobile: var(--aw-text-h3-mobile);
+  --ms-h3-desktop: var(--aw-text-h3);
+  /* Same three steps as the site's section-padding utility: 56px, 64px from md, 120px from xl. */
+  --ms-space-mobile: var(--aw-section-padding-mobile);
+  --ms-space-desktop: var(--aw-section-padding-tablet);
+  --ms-compact-space-mobile: var(--aw-compact-hero-padding-mobile);
+  --ms-compact-space-desktop: var(--aw-compact-hero-padding-desktop);
+  --ms-section-gap-mobile: var(--aw-section-gap-mobile);
+  --ms-section-gap-desktop: var(--aw-section-gap-desktop);
+  --ms-gutter-mobile: var(--aw-layout-padding-x-mobile);
+  --ms-gutter-desktop: var(--aw-layout-padding-x);
+  --ms-width: var(--aw-layout-max-width);
+  /* --aw-reading-width is 72ch for the article column; text sections use the site's 820px lead width. */
+  --ms-reading-width: 820px;
+  --ms-measure: 820px;
+  --ms-radius: var(--aw-radius-md);
+  --ms-shadow: var(--aw-shadow-card);
+
+  /* Closing CTA band: the site's diagonal brand gradient with light text (CTABanner split). */
+  --ms-cta-surface: var(--gradient-cta-diagonal);
+  --ms-cta-heading: var(--color-text-on-dark);
+  --ms-cta-text: var(--color-text-on-dark);
+  --ms-cta-muted: var(--color-text-on-dark-85);
+  --ms-cta-action-text: var(--color-text-heading);
+  --ms-cta-action-text-hover: var(--color-text-heading);
+  --ms-cta-secondary-text: var(--color-text-on-dark);
+}
+@media (min-width: 80rem) {
+  :root {
+    --ms-space-desktop: var(--aw-section-padding-desktop);
+  }
 }

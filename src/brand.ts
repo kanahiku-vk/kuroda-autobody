@@ -226,6 +226,11 @@ export const brand = {
     /** var(--type-font-size-quote)     Desktop: 18px  Mobile: 16px
      *  Figma: Quote/Pull · Unbounded Regular, lh 1.6, tracking -1% */
     quote: { size: '18px', mobile: '16px', lineHeight: '1.6', tracking: '-0.01em' },
+
+    /** Editorial hierarchy for long-form content. */
+    articleHeading: { size: '34px', mobile: '26px' },
+    articleSubheading: { size: '22px', mobile: '19px' },
+    articleBody: { size: '17px', mobile: '16px' },
   },
 
   /**
@@ -242,6 +247,11 @@ export const brand = {
     paddingX: '64px',
     /** Horizontal padding below md (mobile / small tablet). */
     paddingXMobile: '24px',
+    sectionPadding: { mobile: '56px', tablet: '64px', desktop: '120px' },
+    compactHeroPadding: { mobile: '40px', desktop: '72px' },
+    sectionGap: { mobile: '28px', desktop: '56px' },
+    readingWidth: '72ch',
+    centeredTitleWidth: '24ch',
   },
 
   /**
@@ -484,6 +494,12 @@ function fontAndTypeScaleVars({ fonts: f, type: t }: Brand): string {
 /** Internal `--aw-text-*` variables read by Tailwind utilities. */
 function textUtilityVars({ type: t }: Brand): string {
   return `    /* ── Internal --aw-text-* vars used by Tailwind utilities ──────────────── */
+    --aw-text-article-heading: ${t.articleHeading.size};
+    --aw-text-article-heading-mobile: ${t.articleHeading.mobile};
+    --aw-text-article-subheading: ${t.articleSubheading.size};
+    --aw-text-article-subheading-mobile: ${t.articleSubheading.mobile};
+    --aw-text-article-body: ${t.articleBody.size};
+    --aw-text-article-body-mobile: ${t.articleBody.mobile};
     --aw-text-display: ${t.display.size};
     --aw-text-display-mobile: ${t.display.mobile};
     --aw-leading-display: ${t.display.lineHeight};
@@ -693,6 +709,15 @@ function layoutRadiusShadowVars(b: Brand): string {
     --aw-layout-max-width: ${b.layout.maxWidth};
     --aw-layout-padding-x: ${b.layout.paddingX};
     --aw-layout-padding-x-mobile: ${b.layout.paddingXMobile};
+    --aw-section-padding-mobile: ${b.layout.sectionPadding.mobile};
+    --aw-section-padding-tablet: ${b.layout.sectionPadding.tablet};
+    --aw-section-padding-desktop: ${b.layout.sectionPadding.desktop};
+    --aw-compact-hero-padding-mobile: ${b.layout.compactHeroPadding.mobile};
+    --aw-compact-hero-padding-desktop: ${b.layout.compactHeroPadding.desktop};
+    --aw-section-gap-mobile: ${b.layout.sectionGap.mobile};
+    --aw-section-gap-desktop: ${b.layout.sectionGap.desktop};
+    --aw-reading-width: ${b.layout.readingWidth};
+    --aw-centered-title-width: ${b.layout.centeredTitleWidth};
 
     /* Figma radius tokens — node 153:1678 */
     --aw-radius: ${r.base};

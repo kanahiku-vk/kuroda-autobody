@@ -187,6 +187,7 @@ export const structure = (S: StructureBuilder) =>
         .schemaType('siteNavigation')
         .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & footer')),
       S.divider(),
+      S.listItem().title('Pages').schemaType('sitePage').child(S.documentTypeList('sitePage').title('Pages')),
       S.listItem()
         .title('Blog')
         .schemaType('blogPost')
