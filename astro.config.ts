@@ -18,6 +18,7 @@ import astrowind from './vendor/integration';
 
 import { brandFontConfig } from './src/brand';
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import massic from '@massic/sections/integration';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -31,7 +32,6 @@ export default defineConfig({
   output: 'server',
   trailingSlash: 'always',
   adapter: vercel({
-    edgeMiddleware: true,
     isr: {
       expiration: 60 * 5,
       bypassToken: isrBypassToken,
@@ -68,6 +68,7 @@ export default defineConfig({
   ),
 
   integrations: [
+    massic({ layout: './src/layouts/PageLayout.astro', publishing: { workspace: 'kuroda-autobody' } }),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),

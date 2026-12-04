@@ -24,12 +24,14 @@
     "seo:check": "tsx scripts/seo-check.ts",
     "links:check": "tsx scripts/links-check.ts",
     "sanity:export": "tsx --env-file=.env scripts/sanity-export.ts",
-    "prelaunch": "npm run build && npm run seo:check && npm run links:check"
+    "prelaunch": "npm run build && npm run seo:check && npm run links:check",
+    "check:massic": "massic doctor"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^11.0.9",
+    "@massic/sections": "^0.6.7",
     "@sanity/client": "^8.4.0",
     "@sanity/image-url": "^2.1.1",
     "astro": "^7.2.0",

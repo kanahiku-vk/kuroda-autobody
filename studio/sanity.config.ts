@@ -4,6 +4,8 @@ import { visionTool } from '@sanity/vision';
 
 import { schemaTypes } from './schemas';
 import { singletonTypes, structure } from './structure';
+import { withMassicSchema } from '@massic/sections/sanity';
+import { massicPublishingPlugin } from '@massic/sections/sanity/publishing';
 
 // Set SANITY_STUDIO_PROJECT_ID / SANITY_STUDIO_DATASET in studio/.env (see studio/.env.example).
 export default defineConfig({
@@ -13,10 +15,10 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? '',
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
 
-  plugins: [structureTool({ structure }), visionTool()],
+  plugins: [structureTool({ structure }), visionTool(), massicPublishingPlugin()],
 
   schema: {
-    types: schemaTypes,
+    types: withMassicSchema(schemaTypes, { publishing: true }),
   },
 
   document: {

@@ -67,6 +67,7 @@ const hubFolder = (S: StructureBuilder, title: string, hubPath: string, pages: [
           contentPageItem(S, 'Overview (hub page)', hubPath),
           S.divider(),
           ...pages.map(([pageTitle, path]) => contentPageItem(S, pageTitle, path)),
+          S.documentTypeListItem('sitePage').title('Massic pages'),
         ])
     );
 
