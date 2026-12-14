@@ -19,3 +19,16 @@ When slug changes: Auto 301 redirect OR flag for manual review. Never break URLs
 
 ## 63. Separate Datasets
 production = Live content, staging = Testing. NEVER test on production.
+
+## 64. Studio Sidebar Layout (fixed order, all projects)
+Sidebar in `studio/structure.ts`, top to bottom:
+1. **Header & footer (site-wide)** = `siteNavigation` (header + footer in one document, never split). Plus Site notice and Ratings bar.
+2. **Pages** = Homepage, content pages, Location, Contact, Online Estimate, Page photos.
+3. **Blog** = `blogPost`.
+4. **Leads & forms** = `lead` (collection), `formConfig` (collection, `formHelpOption` objects).
+5. **Testimonials & collections** = `testimonial`, `jobOpening`.
+
+Rules:
+- Never rename existing `_type` or singleton `_id` values (`siteNavigation`, `homePage`, `contentPage-*`, etc.). The site queries them by ID.
+- Project-specific types go after the `PROJECT-SPECIFIC` markers in `studio/schemas/index.ts` and `studio/structure.ts`.
+- Lead and form schemas are standard across projects. Leave their field names alone unless the form worker changes too.

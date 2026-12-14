@@ -1,4 +1,4 @@
-import { DocumentTextIcon, FolderIcon, ImagesIcon } from '@sanity/icons';
+import { ClipboardIcon, DocumentTextIcon, EnvelopeIcon, FolderIcon, MenuIcon } from '@sanity/icons';
 import type { StructureBuilder } from 'sanity/structure';
 
 /** Document id for a content page — same rule as `contentPageId()` in src/lib/content/contentPageDoc.ts. */
@@ -88,89 +88,24 @@ const SERVICE_AREA_PAGES: [string, string][] = [
 ];
 
 /**
- * Sidebar = the site's page order: Homepage, Our Story, Collision Repair and Had an Accident? (hub + sub pages), Why Kuroda (3 pages, no hub), Location, Service Areas (hub + communities), Contact,
- * then site-wide pieces. Each content page is one pre-seeded document — add a page = add one line here
- * (+ one in scripts/seed-pages.mjs).
+ * Studio sidebar, same order on every project:
+ *   1. Header & footer (site-wide)      — siteNavigation, plus site notice and ratings bar
+ *   2. Pages                            — homepage, every page copy, location/contact/estimate, page photos
+ *   3. Blog                             — blogPost
+ *   4. Leads & forms                    — lead, formConfig
+ *   5. Testimonials & collections       — testimonial, jobOpening
+ * Each content page is one pre-seeded document — add a page = add one line here (+ one in scripts/seed-pages.mjs).
  */
 export const structure = (S: StructureBuilder) =>
   S.list()
     .title('Content')
     .items([
+      // 1. Header & footer
       S.listItem()
-        .title('Homepage')
-        .schemaType('homePage')
-        .child(S.document().schemaType('homePage').documentId('homePage').title('Homepage')),
-      contentPageItem(S, 'Our Story', '/about/'),
-      S.listItem()
-        .title('Collision Repair')
-        .icon(FolderIcon)
-        .child(
-          S.list()
-            .title('Collision Repair')
-            .items([
-              contentPageItem(S, 'Overview (hub page)', '/collision-repair/'),
-              S.divider(),
-              ...COLLISION_REPAIR_SERVICES.map(([title, path]) => contentPageItem(S, title, path)),
-            ])
-        ),
-      S.listItem()
-        .title('Had an Accident?')
-        .icon(FolderIcon)
-        .child(
-          S.list()
-            .title('Had an Accident?')
-            .items([
-              contentPageItem(S, 'Overview (hub page)', '/had-an-accident/'),
-              S.divider(),
-              ...HAD_AN_ACCIDENT_TOPICS.map(([title, path]) => contentPageItem(S, title, path)),
-              hubFolder(
-                S,
-                'Insurance Companies We Work With',
-                '/had-an-accident/insurance-companies/',
-                INSURANCE_COMPANIES
-              ),
-            ])
-        ),
-      S.listItem()
-        .title('Why Kuroda')
-        .icon(FolderIcon)
-        .child(
-          S.list()
-            .title('Why Kuroda')
-            .items([
-              ...WHY_KURODA_PAGES.filter(([, path]) => path !== '/certifications/').map(([title, path]) =>
-                contentPageItem(S, title, path)
-              ),
-              hubFolder(S, 'Certifications & Training', '/certifications/', CERTIFICATION_PROGRAMS),
-            ])
-        ),
-      S.listItem()
-        .title('Location page')
-        .schemaType('locationPage')
-        .child(S.document().schemaType('locationPage').documentId('locationPage').title('Location page')),
-      S.listItem()
-        .title('Service Areas')
-        .icon(FolderIcon)
-        .child(
-          S.list()
-            .title('Service Areas')
-            .items([
-              contentPageItem(S, 'Overview (hub page)', '/service-areas/'),
-              S.divider(),
-              ...SERVICE_AREA_PAGES.map(([title, path]) => contentPageItem(S, title, path)),
-            ])
-        ),
-      S.listItem()
-        .title('Contact page')
-        .schemaType('contactPage')
-        .child(S.document().schemaType('contactPage').documentId('contactPage').title('Contact page')),
-      S.listItem()
-        .title('Online Estimate page')
-        .schemaType('onlineEstimatePage')
-        .child(
-          S.document().schemaType('onlineEstimatePage').documentId('onlineEstimatePage').title('Online Estimate page')
-        ),
-      S.divider(),
+        .title('Header & footer (site-wide)')
+        .icon(MenuIcon)
+        .schemaType('siteNavigation')
+        .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & footer')),
       S.listItem()
         .title('Site notice (top banner)')
         .schemaType('siteNotice')
@@ -179,15 +114,100 @@ export const structure = (S: StructureBuilder) =>
         .title('Ratings bar (site-wide)')
         .schemaType('ratingsBar')
         .child(S.document().schemaType('ratingsBar').documentId('ratingsBar').title('Ratings bar')),
-      S.listItem()
-        .title('Page photos (reviews, legal, blog)')
-        .schemaType('pagePhotos')
-        .child(S.document().schemaType('pagePhotos').documentId('pagePhotos').title('Page photos')),
-      S.listItem()
-        .title('Header & footer (site-wide)')
-        .schemaType('siteNavigation')
-        .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & footer')),
       S.divider(),
+
+      // 2. Pages
+      S.listItem()
+        .title('Pages')
+        .icon(FolderIcon)
+        .child(
+          S.list()
+            .title('Pages')
+            .items([
+              S.listItem()
+                .title('Homepage')
+                .schemaType('homePage')
+                .child(S.document().schemaType('homePage').documentId('homePage').title('Homepage')),
+              contentPageItem(S, 'Our Story', '/about/'),
+              S.listItem()
+                .title('Collision Repair')
+                .icon(FolderIcon)
+                .child(
+                  S.list()
+                    .title('Collision Repair')
+                    .items([
+                      contentPageItem(S, 'Overview (hub page)', '/collision-repair/'),
+                      S.divider(),
+                      ...COLLISION_REPAIR_SERVICES.map(([title, path]) => contentPageItem(S, title, path)),
+                    ])
+                ),
+              S.listItem()
+                .title('Had an Accident?')
+                .icon(FolderIcon)
+                .child(
+                  S.list()
+                    .title('Had an Accident?')
+                    .items([
+                      contentPageItem(S, 'Overview (hub page)', '/had-an-accident/'),
+                      S.divider(),
+                      ...HAD_AN_ACCIDENT_TOPICS.map(([title, path]) => contentPageItem(S, title, path)),
+                      hubFolder(
+                        S,
+                        'Insurance Companies We Work With',
+                        '/had-an-accident/insurance-companies/',
+                        INSURANCE_COMPANIES
+                      ),
+                    ])
+                ),
+              S.listItem()
+                .title('Why Kuroda')
+                .icon(FolderIcon)
+                .child(
+                  S.list()
+                    .title('Why Kuroda')
+                    .items([
+                      ...WHY_KURODA_PAGES.filter(([, path]) => path !== '/certifications/').map(([title, path]) =>
+                        contentPageItem(S, title, path)
+                      ),
+                      hubFolder(S, 'Certifications & Training', '/certifications/', CERTIFICATION_PROGRAMS),
+                    ])
+                ),
+              S.listItem()
+                .title('Location page')
+                .schemaType('locationPage')
+                .child(S.document().schemaType('locationPage').documentId('locationPage').title('Location page')),
+              S.listItem()
+                .title('Service Areas')
+                .icon(FolderIcon)
+                .child(
+                  S.list()
+                    .title('Service Areas')
+                    .items([
+                      contentPageItem(S, 'Overview (hub page)', '/service-areas/'),
+                      S.divider(),
+                      ...SERVICE_AREA_PAGES.map(([title, path]) => contentPageItem(S, title, path)),
+                    ])
+                ),
+              S.listItem()
+                .title('Contact page')
+                .schemaType('contactPage')
+                .child(S.document().schemaType('contactPage').documentId('contactPage').title('Contact page')),
+              S.listItem()
+                .title('Online Estimate page')
+                .schemaType('onlineEstimatePage')
+                .child(
+                  S.document().schemaType('onlineEstimatePage').documentId('onlineEstimatePage').title('Online Estimate page')
+                ),
+              S.listItem()
+                .title('Page photos (reviews, legal, blog)')
+                .schemaType('pagePhotos')
+                .child(S.document().schemaType('pagePhotos').documentId('pagePhotos').title('Page photos')),
+              // --- PROJECT-SPECIFIC PAGES ---
+            ])
+        ),
+      S.divider(),
+
+      // 3. Blog
       S.listItem()
         .title('Blog')
         .schemaType('blogPost')
@@ -196,6 +216,30 @@ export const structure = (S: StructureBuilder) =>
             .title('Blog posts')
             .defaultOrdering([{ field: 'publishDate', direction: 'desc' }])
         ),
+      S.divider(),
+
+      // 4. Leads & forms
+      S.listItem()
+        .title('Leads & forms')
+        .icon(EnvelopeIcon)
+        .child(
+          S.list()
+            .title('Leads & forms')
+            .items([
+              S.documentTypeListItem('lead')
+                .title('Leads')
+                .icon(EnvelopeIcon)
+                .child(
+                  S.documentTypeList('lead')
+                    .title('Leads')
+                    .defaultOrdering([{ field: 'submittedAt', direction: 'desc' }])
+                ),
+              S.documentTypeListItem('formConfig').title('Forms').icon(ClipboardIcon),
+            ])
+        ),
+      S.divider(),
+
+      // 5. Testimonials & collections
       S.listItem()
         .title('Testimonials')
         .schemaType('testimonial')
@@ -218,9 +262,13 @@ export const structure = (S: StructureBuilder) =>
               { field: '_createdAt', direction: 'asc' },
             ])
         ),
+      // --- PROJECT-SPECIFIC COLLECTIONS ---
     ]);
 
-/** One-off documents: edited from the sidebar, never created, duplicated or deleted (content pages are created by scripts/seed-pages.mjs). */
+/**
+ * One-off documents: edited from the sidebar, never created, duplicated or deleted (content pages are created by
+ * scripts/seed-pages.mjs). `lead` and `formConfig` are collections, so they are not listed here.
+ */
 export const singletonTypes = new Set<string>([
   'homePage',
   'locationPage',
