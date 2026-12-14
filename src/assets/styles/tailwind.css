@@ -1392,13 +1392,17 @@ nav > ul > li > div > button.aw-link-active {
 
 /* Massic sections follow the site's section rhythm (py-14 md:py-16 xl:py-[120px]) and lead width. */
 :root {
-  --ms-space-mobile: 56px;
-  --ms-space-desktop: 64px;
+  --ms-section-space: 56px;
   --ms-reading-width: 820px;
   --ms-measure: 820px;
 }
+@media (min-width: 48rem) {
+  :root {
+    --ms-section-space: 64px;
+  }
+}
 @media (min-width: 80rem) {
   :root {
-    --ms-space-desktop: 120px;
+    --ms-section-space: 120px;
   }
 }
