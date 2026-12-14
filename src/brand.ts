@@ -15,6 +15,8 @@
  * Those live in `src/config/site.ts`, `src/config/contact.ts`, and siblings.
  */
 
+import { msVariables } from './brand-v3';
+
 export const brand = {
   fonts: {
     /**
@@ -820,8 +822,14 @@ function darkVars(b: Brand): string {
 /** Full stylesheet injected by CustomStyles.astro. */
 export function brandStylesheet(b: Brand = brand): string {
   const accent = rgb(b.colors.accent, 0.2);
+  const msDecls = Object.entries(msVariables)
+    .map(([name, value]) => `  ${name}: ${value};`)
+    .join('\n');
   return `:root {
   ${rootVars(b)}
+
+  /* Website Builder Design Variables v3 (--ms-*, from src/brand-v3.ts) */
+${msDecls}
 
   ::selection {
     background-color: ${accent};
