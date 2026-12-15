@@ -63,22 +63,22 @@ const mobilePanelClass =
         >
           {/* ── Main nav bar — Figma: bg-white, border-b, px-80 py-22 ─── */}
           <div class="w-full border-b border-heading/10 bg-page">
-            <MaxWidthContainer class="relative flex items-center justify-between py-[14px] md:py-[22px]">
-              {/* Mobile: logo + menu toggle */}
+            <MaxWidthContainer class="relative flex items-center justify-between py-[14px] xl:py-[22px]">
+              {/* Mobile & tablet: logo + menu toggle */}
               <a
-                class="flex shrink-0 items-center md:hidden"
+                class="flex shrink-0 items-center xl:hidden"
                 href={getHomePermalink()}
                 aria-label={`${site.name} home`}
               >
                 <Logo class="h-[38.4px]" />
               </a>
-              <div class="flex items-center gap-2 md:hidden">
+              <div class="flex items-center gap-2 xl:hidden">
                 <ToggleMenu class="flex size-[42px] flex-col items-center justify-center rounded border border-strong-25 text-heading cursor-pointer group" />
               </div>
 
               {/* Desktop: logo */}
               <a
-                class="hidden shrink-0 items-center md:flex"
+                class="hidden shrink-0 items-center xl:flex"
                 href={getHomePermalink()}
                 aria-label={`${site.name} home`}
               >
@@ -86,12 +86,12 @@ const mobilePanelClass =
               </a>
 
               {/* Desktop: nav links — Figma: gap-24 */}
-              <nav class="hidden md:block" data-desktop-nav aria-label="Main navigation">
+              <nav class="hidden xl:block" data-desktop-nav aria-label="Main navigation">
                 <NavList links={links} class="flex items-center gap-6" />
               </nav>
 
               {/* Desktop: phone text + CTA — Figma: gap-18 */}
-              <div class="hidden items-center gap-[18px] md:flex">
+              <div class="hidden items-center gap-[18px] xl:flex">
                 <Button
                   variant="outline"
                   size="sm"
@@ -134,7 +134,7 @@ const mobilePanelClass =
     display: none;
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1279px) {
     #header.expanded [data-mobile-panel] {
       display: flex;
     }
@@ -144,7 +144,7 @@ const mobilePanelClass =
     }
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1280px) {
     .mega-menu-columns {
       grid-template-columns: repeat(var(--mega-columns), minmax(0, 1fr));
     }

@@ -119,7 +119,7 @@ export const themeV3 = {
     /* Main button */
     button: {
       fill: v('#047BC1', 'read', 'brand.ts colors.accent, line 82 — Kuroda Blue'),
-      hover: v('#1A8FD6', 'read', 'brand.ts colors.accentHover, line 83 — Blue Hover'),
+      hover: v('#0369A4', 'derived', 'Primary 500 — 5.90:1 with white (brand.ts #1A8FD6 fails 4.5:1 at 3.53:1)'),
       pressed: v('#035687', 'derived', 'Primary 600'),
       focusRing: v('#7DBFED', 'read', 'brand.ts shadows.focusRing, line 280 — Sky'),
       text: v('#FFFFFF', 'derived'),
@@ -173,7 +173,7 @@ export const themeV3 = {
       body: size(15, 14, 'read', 'brand.ts type.body, line 192'),
       h1: size(52, 32, 'read', 'brand.ts type.h1, line 176'),
       h2: size(48, 34, 'read', 'brand.ts type.h2, line 180'),
-      h3: size(42, 30, 'read', 'brand.ts type.h3, line 184'),
+      h3: size(32, 26, 'derived', 'Stepped down from brand.ts h3 (42/30) so it sits clearly below h2 in massic sections; brand.ts still drives Kuroda Heading components'),
       h4: size(17, 15, 'read', 'brand.ts type.h4, line 188'),
       h5: size(16, 15, 'derived', 'Step between h4 and body'),
       h6: size(15, 14, 'derived', 'Same as body'),
@@ -210,9 +210,9 @@ export const themeV3 = {
    * ══════════════════════════════════════════════════════════════════════ */
   spacing: {
     sectionSpace: {
-      desktop: v(120, 'read', 'tw.css --ms-section-space at xl'),
+      desktop: v(80, 'read', 'tw.css --ms-section-space at xl (tightened from 120)'),
       mobile: v(56, 'read', 'tw.css --ms-section-space mobile'),
-      fluid: v(fluid(56, 120), 'derived', 'Slides between 375px and 1280px'),
+      fluid: v(fluid(56, 80), 'derived', 'Slides between 375px and 1280px'),
     },
     cardGap: v(24, 'derived', 'From the spacing option (Medium = 24)'),
     pageWidth: v(1440, 'read', 'brand.ts layout.maxWidth, line 240'),
@@ -234,7 +234,7 @@ export const themeV3 = {
    * ══════════════════════════════════════════════════════════════════════ */
   shadows: {
     colour: v('#08296C', 'read', 'Kuroda Navy tint used in brand.ts shadows'),
-    card: v('0px 4px 16px 0px rgba(0,0,0,0.18)', 'read', 'brand.ts shadows.soft, line 274'),
+    card: v('0 1px 2px rgb(8 41 108 / 6%), 0 4px 12px rgb(8 41 108 / 8%)', 'derived', 'Soft preset (lighter than brand.ts shadows.soft)'),
     hover: v('0px 12px 32px -4px rgba(8,41,108,0.14)', 'read', 'brand.ts shadows.cardHover, line 278'),
     /** Dark sections: never a shadow. */
     darkCard: {
@@ -310,6 +310,7 @@ export const themeV3 = {
    * ══════════════════════════════════════════════════════════════════════ */
   checks: [
     check('Button text: white on Kuroda Blue', '#FFFFFF', '#047BC1', 4.5),
+    check('Button text: white on button hover (Primary 500)', '#FFFFFF', '#0369A4', 4.5),
     check('Button text: white on Kuroda Navy', '#FFFFFF', '#08296C', 4.5),
     check('Link on white', '#047BC1', '#FFFFFF', 4.5),
     check('Link on light section', '#047BC1', '#F3F5F7', 4.5),
@@ -411,9 +412,9 @@ export const msVariables: Record<string, string> = {
   '--ms-link-hover': t.colors.linkHover.value,
   '--ms-border': t.colors.border.value,
 
-  '--ms-heading-font': t.fonts.heading.value,
-  '--ms-body-font': t.fonts.body.value,
-  '--ms-cta-font': t.fonts.button.value,
+  '--ms-heading-font': 'var(--font-unbounded)',
+  '--ms-body-font': 'var(--font-lato)',
+  '--ms-cta-font': 'var(--font-lato)',
   '--ms-h1': t.fonts.sizes.h1.fluid,
   '--ms-h2': t.fonts.sizes.h2.fluid,
   '--ms-h3': t.fonts.sizes.h3.fluid,

@@ -31,16 +31,16 @@ const notice = await getActiveNotice();
       >
         EST. {CONTACT.established} &bull; {CONTACT.locationShort}
       </span>
-      <span class="hidden h-3 w-px bg-heading/20 md:block" aria-hidden="true"></span>
-      <span class="hidden font-body text-[11px] tracking-[0.06em] text-body-70 uppercase md:inline">
+      <span class="hidden h-3 w-px bg-heading/20 lg:block" aria-hidden="true"></span>
+      <span class="hidden font-body text-[11px] tracking-[0.06em] text-body-70 uppercase lg:inline">
         {CONTACT.address.street}, {CONTACT.address.city}, {CONTACT.address.state}&ensp;({CONTACT.address.landmark})
       </span>
     </div>
     <div class="flex items-center gap-4">
-      <span class="hidden font-body text-[11px] tracking-[0.06em] text-body-70 uppercase md:inline">
+      <span class="hidden font-body text-[11px] tracking-[0.06em] text-body-70 uppercase lg:inline">
         {CONTACT.hoursDisplay}
       </span>
-      <span class="hidden h-3 w-px bg-heading/20 md:block" aria-hidden="true"></span>
+      <span class="hidden h-3 w-px bg-heading/20 lg:block" aria-hidden="true"></span>
       <SocialLinks tone="light" />
     </div>
   </MaxWidthContainer>
