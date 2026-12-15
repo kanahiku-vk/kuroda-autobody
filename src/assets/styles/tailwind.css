@@ -777,7 +777,7 @@
   color: var(--color-text-on-dark);
   border-color: transparent;
   &:hover {
-    background: linear-gradient(90deg, #1a8fd6 0%, #0b4f9e 100%);
+    background: linear-gradient(90deg, #0369a4 0%, #061f52 100%);
     background-origin: border-box;
     color: var(--color-text-on-dark);
   }
@@ -1391,6 +1391,16 @@ nav > ul > li > div > button.aw-link-active {
 }
 
 /* Massic sections follow the site's section rhythm (py-14 md:py-16 xl:py-[120px]) and lead width. */
+.ms-block[data-surface='dark'] .btn-outline {
+  color: var(--color-text-on-dark);
+  border-color: var(--color-border-on-dark-55);
+}
+.ms-block[data-surface='dark'] .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--color-text-on-dark);
+  border-color: var(--color-border-on-dark);
+}
+
 :root {
   --ms-section-space: 56px;
   --ms-reading-width: 820px;
@@ -1403,6 +1413,6 @@ nav > ul > li > div > button.aw-link-active {
 }
 @media (min-width: 80rem) {
   :root {
-    --ms-section-space: 120px;
+    --ms-section-space: 80px;
   }
 }

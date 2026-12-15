@@ -11,5 +11,13 @@ export default defineMassicConfig({
     dataset: env.SANITY_DATASET || 'production',
     token: env.SANITY_API_TOKEN || undefined,
   },
-  render: { formFallback: { label: 'Contact us', href: '/contact/' } },
+  render: {
+    formFallback: { label: 'Contact us', href: '/contact/' },
+    classes: {
+      button: 'btn-primary',
+      buttonSecondary: 'btn-outline',
+      bandButton: 'btn-primary',
+      bandButtonSecondary: 'btn-secondary',
+    },
+  },
 });

@@ -3,7 +3,7 @@
  * Imported by Header.astro; bundled by Astro like any inline <script>.
  */
 
-const MOBILE_QUERY = '(max-width: 767px)';
+const MOBILE_QUERY = '(max-width: 1279px)';
 const isMobileNav = () => window.matchMedia(MOBILE_QUERY).matches;
 
 // Mobile nav: tapping the parent link navigates; tapping the chevron toggles.
