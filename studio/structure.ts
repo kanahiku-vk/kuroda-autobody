@@ -1,4 +1,15 @@
-import { ClipboardIcon, DocumentTextIcon, EnvelopeIcon, FolderIcon, MenuIcon } from '@sanity/icons';
+import {
+  BellIcon,
+  ClipboardIcon,
+  CommentIcon,
+  ComposeIcon,
+  DocumentTextIcon,
+  EnvelopeIcon,
+  FolderIcon,
+  MenuIcon,
+  StarIcon,
+  UsersIcon,
+} from '@sanity/icons';
 import type { StructureBuilder } from 'sanity/structure';
 
 /** Document id for a content page — same rule as `contentPageId()` in src/lib/content/contentPageDoc.ts. */
@@ -67,7 +78,6 @@ const hubFolder = (S: StructureBuilder, title: string, hubPath: string, pages: [
           contentPageItem(S, 'Overview (hub page)', hubPath),
           S.divider(),
           ...pages.map(([pageTitle, path]) => contentPageItem(S, pageTitle, path)),
-          S.documentTypeListItem('sitePage').title('Massic pages'),
         ])
     );
 
@@ -89,8 +99,8 @@ const SERVICE_AREA_PAGES: [string, string][] = [
 
 /**
  * Studio sidebar, same order on every project:
- *   1. Header & footer (site-wide)      — siteNavigation, plus site notice and ratings bar
- *   2. Pages                            — homepage, every page copy, location/contact/estimate, page photos
+ *   1. Header & footer                  — siteNavigation, plus site notice and ratings bar
+ *   2. Pages                            — homepage, every page copy, location/contact/estimate, page photos, Massic pages
  *   3. Blog                             — blogPost
  *   4. Leads & forms                    — lead, formConfig
  *   5. Testimonials & collections       — testimonial, jobOpening
@@ -102,16 +112,18 @@ export const structure = (S: StructureBuilder) =>
     .items([
       // 1. Header & footer
       S.listItem()
-        .title('Header & footer (site-wide)')
+        .title('Header & footer')
         .icon(MenuIcon)
         .schemaType('siteNavigation')
         .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & footer')),
       S.listItem()
-        .title('Site notice (top banner)')
+        .title('Site notice')
+        .icon(BellIcon)
         .schemaType('siteNotice')
         .child(S.document().schemaType('siteNotice').documentId('siteNotice').title('Site notice')),
       S.listItem()
-        .title('Ratings bar (site-wide)')
+        .title('Ratings bar')
+        .icon(StarIcon)
         .schemaType('ratingsBar')
         .child(S.document().schemaType('ratingsBar').documentId('ratingsBar').title('Ratings bar')),
       S.divider(),
@@ -196,12 +208,16 @@ export const structure = (S: StructureBuilder) =>
                 .title('Online Estimate page')
                 .schemaType('onlineEstimatePage')
                 .child(
-                  S.document().schemaType('onlineEstimatePage').documentId('onlineEstimatePage').title('Online Estimate page')
+                  S.document()
+                    .schemaType('onlineEstimatePage')
+                    .documentId('onlineEstimatePage')
+                    .title('Online Estimate page')
                 ),
               S.listItem()
-                .title('Page photos (reviews, legal, blog)')
+                .title('Page photos')
                 .schemaType('pagePhotos')
                 .child(S.document().schemaType('pagePhotos').documentId('pagePhotos').title('Page photos')),
+              S.documentTypeListItem('sitePage').title('Massic pages'),
               // --- PROJECT-SPECIFIC PAGES ---
             ])
         ),
@@ -210,6 +226,7 @@ export const structure = (S: StructureBuilder) =>
       // 3. Blog
       S.listItem()
         .title('Blog')
+        .icon(ComposeIcon)
         .schemaType('blogPost')
         .child(
           S.documentTypeList('blogPost')
@@ -242,6 +259,7 @@ export const structure = (S: StructureBuilder) =>
       // 5. Testimonials & collections
       S.listItem()
         .title('Testimonials')
+        .icon(CommentIcon)
         .schemaType('testimonial')
         .child(
           S.documentTypeList('testimonial')
@@ -252,7 +270,8 @@ export const structure = (S: StructureBuilder) =>
             ])
         ),
       S.listItem()
-        .title('Job openings (Careers)')
+        .title('Job openings')
+        .icon(UsersIcon)
         .schemaType('jobOpening')
         .child(
           S.documentTypeList('jobOpening')
