@@ -8,7 +8,7 @@ import { BellIcon } from '@sanity/icons';
  */
 export const siteNotice = defineType({
   name: 'siteNotice',
-  title: 'Site notice',
+  title: 'Site Notice',
   type: 'document',
   icon: BellIcon,
   fields: [
