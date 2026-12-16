@@ -99,33 +99,33 @@ const SERVICE_AREA_PAGES: [string, string][] = [
 
 /**
  * Studio sidebar, same order on every project:
- *   1. Header & footer                  — siteNavigation, plus site notice and ratings bar
- *   2. Pages                            — homepage, every page copy, location/contact/estimate, page photos, Massic pages
+ *   1. Header & Footer                  — siteNavigation, plus Site Notice and Ratings Bar
+ *   2. Pages                            — homepage, every page copy, location/contact/estimate, page photos, Massic Pages
  *   3. Blog                             — blogPost
- *   4. Leads & forms                    — lead, formConfig
- *   5. Testimonials & collections       — testimonial, jobOpening
+ *   4. Leads & Forms                    — lead, formConfig
+ *   5. Testimonials & Collections       — testimonial, jobOpening
  * Each content page is one pre-seeded document — add a page = add one line here (+ one in scripts/seed-pages.mjs).
  */
 export const structure = (S: StructureBuilder) =>
   S.list()
     .title('Content')
     .items([
-      // 1. Header & footer
+      // 1. Header & Footer
       S.listItem()
-        .title('Header & footer')
+        .title('Header & Footer')
         .icon(MenuIcon)
         .schemaType('siteNavigation')
-        .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & footer')),
+        .child(S.document().schemaType('siteNavigation').documentId('siteNavigation').title('Header & Footer')),
       S.listItem()
-        .title('Site notice')
+        .title('Site Notice')
         .icon(BellIcon)
         .schemaType('siteNotice')
-        .child(S.document().schemaType('siteNotice').documentId('siteNotice').title('Site notice')),
+        .child(S.document().schemaType('siteNotice').documentId('siteNotice').title('Site Notice')),
       S.listItem()
-        .title('Ratings bar')
+        .title('Ratings Bar')
         .icon(StarIcon)
         .schemaType('ratingsBar')
-        .child(S.document().schemaType('ratingsBar').documentId('ratingsBar').title('Ratings bar')),
+        .child(S.document().schemaType('ratingsBar').documentId('ratingsBar').title('Ratings Bar')),
       S.divider(),
 
       // 2. Pages
@@ -217,7 +217,7 @@ export const structure = (S: StructureBuilder) =>
                 .title('Page photos')
                 .schemaType('pagePhotos')
                 .child(S.document().schemaType('pagePhotos').documentId('pagePhotos').title('Page photos')),
-              S.documentTypeListItem('sitePage').title('Massic pages'),
+              S.documentTypeListItem('sitePage').title('Massic Pages'),
               // --- PROJECT-SPECIFIC PAGES ---
             ])
         ),
@@ -233,15 +233,14 @@ export const structure = (S: StructureBuilder) =>
             .title('Blog posts')
             .defaultOrdering([{ field: 'publishDate', direction: 'desc' }])
         ),
-      S.divider(),
 
-      // 4. Leads & forms
+      // 4. Leads & Forms
       S.listItem()
-        .title('Leads & forms')
+        .title('Leads & Forms')
         .icon(EnvelopeIcon)
         .child(
           S.list()
-            .title('Leads & forms')
+            .title('Leads & Forms')
             .items([
               S.documentTypeListItem('lead')
                 .title('Leads')
@@ -256,7 +255,7 @@ export const structure = (S: StructureBuilder) =>
         ),
       S.divider(),
 
-      // 5. Testimonials & collections
+      // 5. Testimonials & Collections
       S.listItem()
         .title('Testimonials')
         .icon(CommentIcon)
@@ -270,7 +269,7 @@ export const structure = (S: StructureBuilder) =>
             ])
         ),
       S.listItem()
-        .title('Job openings')
+        .title('Job Openings')
         .icon(UsersIcon)
         .schemaType('jobOpening')
         .child(

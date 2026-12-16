@@ -61,7 +61,7 @@ const linkList = (name: string, title: string, range: [number, number], descript
 
 export const siteNavigation = defineType({
   name: 'siteNavigation',
-  title: 'Header & footer',
+  title: 'Header & Footer',
   type: 'document',
   icon: MenuIcon,
   groups: GROUPS,
@@ -192,6 +192,6 @@ export const siteNavigation = defineType({
     ),
   ],
   preview: {
-    prepare: () => ({ title: 'Header & footer', subtitle: 'Shown on every page' }),
+    prepare: () => ({ title: 'Header & Footer', subtitle: 'Shown on every page' }),
   },
 });

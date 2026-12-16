@@ -9,7 +9,7 @@ import { StarIcon } from '@sanity/icons';
  */
 export const ratingsBar = defineType({
   name: 'ratingsBar',
-  title: 'Ratings bar',
+  title: 'Ratings Bar',
   type: 'document',
   icon: StarIcon,
   fields: [
