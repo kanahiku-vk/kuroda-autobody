@@ -13,6 +13,7 @@ export default defineMassicConfig({
   },
   render: {
     formFallback: { label: 'Contact us', href: '/contact/' },
+    managedFormAction: env.SANITY_DATASET === 'test' ? '/api/massic-form/' : undefined,
     classes: {
       button: 'btn-primary',
       buttonSecondary: 'btn-outline',
